@@ -199,6 +199,16 @@ def test_chat_fallback_understands_first_day_phrasings():
         assert "20-30 minutes" in reply
 
 
+def test_chat_fallback_understands_rest_phrasings():
+    for question in (
+        "How much rest should I take between sets?",
+        "how long should i rest",
+        "do i need rest between exercises",
+    ):
+        reply = client.post("/api/v1/chat", json={"message": question}).json()["reply"]
+        assert "60 to 90 seconds" in reply
+
+
 def test_chat_rejects_blank_message():
     assert client.post("/api/v1/chat", json={"message": "   "}).status_code == 422
 

@@ -29,7 +29,7 @@ RULES: List[Tuple[List[str], str]] = [
         "then a short stretch. Your goal on day one is to leave feeling like you could have done a little more.",
     ),
     (
-        ["rest between", "how long rest", "rest time", "rest period"],
+        ["rest between", "between sets", "how long rest", "rest time", "rest period", "rest"],
         "As a beginner, rest 60 to 90 seconds between sets of most exercises. On heavy leg or back movements take "
         "up to 2 minutes. If your next set feels much weaker than the last one, the rest was too short.",
     ),
@@ -49,7 +49,7 @@ RULES: List[Tuple[List[str], str]] = [
         "practice set of your first exercise with a light weight also counts as a warm-up.",
     ),
     (
-        ["how many days", "days a week", "days per week", "frequency", "how often"],
+        ["how many days", "days a week", "days per week", "rest day", "rest days", "frequency", "how often"],
         "Three full-body sessions per week is the sweet spot for a beginner: for example Monday, Wednesday and "
         "Friday. Two days works if the third is not realistic — consistency beats frequency.",
     ),
@@ -95,14 +95,29 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower()).strip()
 
 
+def _contains(text: str, keyword: str) -> bool:
+    """Boundary-aware match so "rest" does not fire inside "restaurant"."""
+    return re.search(rf"(?<![a-z]){re.escape(keyword)}", text) is not None
+
+
 def answer(message: str, context: dict | None = None) -> str:
     text = _normalise(message)
     if not text:
         return GREETING
 
-    for keywords, reply in RULES:
-        if any(keyword in text for keyword in keywords):
-            return reply
+    # Longest keyword wins, so "rest day" beats "rest" and rule order breaks ties.
+    best_rank = (0, 0)
+    best_reply = None
+    for index, (keywords, reply) in enumerate(RULES):
+        for keyword in keywords:
+            if _contains(text, keyword):
+                rank = (len(keyword), -index)
+                if rank > best_rank:
+                    best_rank = rank
+                    best_reply = reply
+
+    if best_reply:
+        return best_reply
 
     level = (context or {}).get("experience_level", "beginner")
     return (
