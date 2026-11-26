@@ -78,7 +78,7 @@ needed in development.
 
 ```bash
 cd backend
-pytest            # 18 offline tests: contract, safety, fallback, rate limiting
+pytest            # 22 offline tests: contract, safety, fallback, rate limiting
 ```
 
 ## Configuration

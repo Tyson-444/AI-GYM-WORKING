@@ -209,6 +209,37 @@ def test_chat_fallback_understands_rest_phrasings():
         assert "60 to 90 seconds" in reply
 
 
+def test_chat_fallback_answers_common_beginner_questions():
+    cases = {
+        "How many sets and reps should I do?": "8-12 reps",
+        "How long should my workout be?": "30-45 minutes",
+        "What if I miss a day?": "Missing one session",
+        "When should I add more weight?": "smallest jump in weight",
+        "How do I breathe when lifting?": "Breathe out",
+        "Can I work out at home with no equipment?": "bodyweight squats",
+        "Should I do cardio or weights first?": "strength work first",
+        "Is it okay to train every day?": "full rest day",
+        "Can I train with a cold?": "fever",
+    }
+    for question, expected in cases.items():
+        reply = client.post("/api/v1/chat", json={"message": question}).json()["reply"]
+        assert expected in reply, question
+
+
+def test_chat_safety_answer_beats_form_answer():
+    # Safety keywords must outrank form keywords in the same question.
+    for question in ("My knee hurts when I squat", "I feel dizzy after a set"):
+        reply = client.post("/api/v1/chat", json={"message": question}).json()["reply"]
+        assert "Stop that movement" in reply, question
+
+
+def test_chat_safety_keywords_do_not_fire_on_similar_words():
+    # "number" must not match "numb", and "fluids" must not match "flu".
+    assert "8-12 reps" in client.post("/api/v1/chat", json={"message": "What number of sets should I do?"}).json()["reply"]
+    reply = client.post("/api/v1/chat", json={"message": "Should I drink fluids during a workout?"}).json()["reply"]
+    assert "Stop that movement" not in reply
+
+
 def test_chat_rejects_blank_message():
     assert client.post("/api/v1/chat", json={"message": "   "}).status_code == 422
 
