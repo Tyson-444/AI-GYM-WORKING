@@ -1,0 +1,21 @@
+# Python / backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+.env
+.env.local
+
+# Node / frontend
+node_modules/
+frontend/dist/
+npm-debug.log*
+.vite/
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
